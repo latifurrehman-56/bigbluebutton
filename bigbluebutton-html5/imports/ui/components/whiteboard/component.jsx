@@ -1123,8 +1123,16 @@ const Whiteboard = React.memo((props) => {
         const presentationHeightLocal = currentPresentationPageRef.current?.scaledHeight || 0;
 
         // Adjust camera position to ensure it stays within bounds
-        const panned = next?.id?.includes('camera') && (prev.x !== next.x || prev.y !== next.y);
-        if (panned && !currentPresentationPageRef.current?.infiniteWhiteboard) {
+        const isCamera = next?.id?.includes('camera');
+        const panned = isCamera && (prev.x !== next.x || prev.y !== next.y);
+        const zoomed = isCamera && (prev.z !== next.z);
+
+        if ((panned || zoomed) && !currentPresentationPageRef.current?.infiniteWhiteboard) {
+          // Zoom bounds check (prevent zooming out below 100%)
+          if (zoomed && initialZoomRef.current && next.z < initialZoomRef.current) {
+            newNext.z = initialZoomRef.current;
+          }
+
           // Horizontal bounds check
           if (next.x > 0) {
             newNext.x = 0;
